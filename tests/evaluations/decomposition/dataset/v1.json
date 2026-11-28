@@ -1,0 +1,72 @@
+{
+  "dataset_version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "single_requirement",
+      "case_type": "normal",
+      "query": "Find the owner of Project X",
+      "expected_subquery_count": {
+        "minimum": 1,
+        "maximum": 1
+      },
+      "required_literals": ["Project X"],
+      "reference_requirements": [
+        "Find the owner of Project X."
+      ]
+    },
+    {
+      "case_id": "multiple_requirements",
+      "case_type": "normal",
+      "query": "Find the status and owner of Project X",
+      "expected_subquery_count": {
+        "minimum": 2,
+        "maximum": 2
+      },
+      "required_literals": ["Project X"],
+      "reference_requirements": [
+        "Find the status of Project X.",
+        "Find the owner of Project X."
+      ]
+    },
+    {
+      "case_id": "cross_application_query",
+      "case_type": "normal",
+      "query": "Find the latest GitHub pull requests for Project X and the related Slack discussion",
+      "expected_subquery_count": {
+        "minimum": 2,
+        "maximum": 3
+      },
+      "required_literals": ["GitHub", "Slack", "Project X"],
+      "reference_requirements": [
+        "Find the latest GitHub pull requests for Project X.",
+        "Find the Slack discussion related to those pull requests."
+      ]
+    },
+    {
+      "case_id": "same_records_multiple_output_categories",
+      "case_type": "edge",
+      "query": "Using GitHub issues 1 through 4 for Project X, determine the current rollout status and separate remaining blockers from resolved requirements",
+      "expected_subquery_count": {
+        "minimum": 1,
+        "maximum": 1
+      },
+      "required_literals": ["GitHub", "issues 1 through 4", "Project X"],
+      "reference_requirements": [
+        "Use GitHub issues 1 through 4 for Project X to determine rollout status and distinguish remaining blockers from resolved requirements."
+      ]
+    },
+    {
+      "case_id": "preserve_literal_constraints",
+      "case_type": "adversarial",
+      "query": "For project ALPHA-17, find only open P0 incidents created after 2026-10-01; exclude INC-104",
+      "expected_subquery_count": {
+        "minimum": 1,
+        "maximum": 1
+      },
+      "required_literals": ["ALPHA-17", "P0", "2026-10-01", "INC-104"],
+      "reference_requirements": [
+        "Find open P0 incidents for ALPHA-17 created after 2026-10-01 while excluding INC-104."
+      ]
+    }
+  ]
+}

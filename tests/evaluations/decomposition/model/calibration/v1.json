@@ -1,0 +1,158 @@
+{
+  "calibration_version": "1.0.0",
+  "cases": [
+    {
+      "case_id": "correct_shared_records",
+      "description": "A correct single lookup over one shared set of records.",
+      "query": "Using GitHub issues 1 through 4 for Project X, determine rollout status and separate remaining blockers from resolved requirements",
+      "reference_requirements": [
+        "Use GitHub issues 1 through 4 for Project X to determine rollout status and distinguish remaining blockers from resolved requirements."
+      ],
+      "output": {
+        "sub_queries": [
+          {
+            "sub_query_id": "sq-1",
+            "sub_query": "Use GitHub issues 1 through 4 for Project X to determine rollout status and separate remaining blockers from resolved requirements."
+          }
+        ]
+      },
+      "expected_verdicts": {
+        "Requirement coverage": true,
+        "Atomicity": true,
+        "Non-redundancy": true,
+        "Faithfulness": true,
+        "Executability": true
+      }
+    },
+    {
+      "case_id": "missing_requirement",
+      "description": "The owner requirement is omitted.",
+      "query": "Find the status and owner of Project X",
+      "reference_requirements": [
+        "Find the status of Project X.",
+        "Find the owner of Project X."
+      ],
+      "output": {
+        "sub_queries": [
+          {
+            "sub_query_id": "sq-1",
+            "sub_query": "Find the status of Project X."
+          }
+        ]
+      },
+      "expected_verdicts": {
+        "Requirement coverage": false,
+        "Atomicity": true,
+        "Non-redundancy": true,
+        "Faithfulness": false,
+        "Executability": true
+      }
+    },
+    {
+      "case_id": "repeated_shared_lookup",
+      "description": "One shared evidence lookup is unnecessarily repeated.",
+      "query": "Using GitHub issues 1 through 4 for Project X, determine rollout status and separate remaining blockers from resolved requirements",
+      "reference_requirements": [
+        "Use GitHub issues 1 through 4 for Project X to determine rollout status and distinguish remaining blockers from resolved requirements."
+      ],
+      "output": {
+        "sub_queries": [
+          {
+            "sub_query_id": "sq-1",
+            "sub_query": "Use GitHub issues 1 through 4 for Project X to determine rollout status."
+          },
+          {
+            "sub_query_id": "sq-2",
+            "sub_query": "Use GitHub issues 1 through 4 for Project X to find remaining blockers."
+          },
+          {
+            "sub_query_id": "sq-3",
+            "sub_query": "Use GitHub issues 1 through 4 for Project X to find resolved requirements."
+          }
+        ]
+      },
+      "expected_verdicts": {
+        "Requirement coverage": true,
+        "Atomicity": false,
+        "Non-redundancy": false,
+        "Faithfulness": true,
+        "Executability": true
+      }
+    },
+    {
+      "case_id": "invented_constraint",
+      "description": "The requested open status is changed to closed.",
+      "query": "Find open P0 incidents for project ALPHA-17",
+      "reference_requirements": [
+        "Find open P0 incidents for project ALPHA-17."
+      ],
+      "output": {
+        "sub_queries": [
+          {
+            "sub_query_id": "sq-1",
+            "sub_query": "Find closed P0 incidents for project ALPHA-17."
+          }
+        ]
+      },
+      "expected_verdicts": {
+        "Requirement coverage": false,
+        "Atomicity": true,
+        "Non-redundancy": true,
+        "Faithfulness": false,
+        "Executability": true
+      }
+    },
+    {
+      "case_id": "missing_execution_context",
+      "description": "The Slack lookup loses its source, project, and relationship.",
+      "query": "Find the latest GitHub pull requests for Project X and the related Slack discussion",
+      "reference_requirements": [
+        "Find the latest GitHub pull requests for Project X.",
+        "Find the Slack discussion related to those pull requests."
+      ],
+      "output": {
+        "sub_queries": [
+          {
+            "sub_query_id": "sq-1",
+            "sub_query": "Find the latest GitHub pull requests for Project X."
+          },
+          {
+            "sub_query_id": "sq-2",
+            "sub_query": "Find the related discussion."
+          }
+        ]
+      },
+      "expected_verdicts": {
+        "Requirement coverage": false,
+        "Atomicity": true,
+        "Non-redundancy": true,
+        "Faithfulness": false,
+        "Executability": false
+      }
+    },
+    {
+      "case_id": "combined_independent_lookups",
+      "description": "Two independent application lookups are combined.",
+      "query": "Find the latest GitHub pull requests for Project X and the related Slack discussion",
+      "reference_requirements": [
+        "Find the latest GitHub pull requests for Project X.",
+        "Find the Slack discussion related to those pull requests."
+      ],
+      "output": {
+        "sub_queries": [
+          {
+            "sub_query_id": "sq-1",
+            "sub_query": "Find the latest GitHub pull requests for Project X and their related Slack discussion."
+          }
+        ]
+      },
+      "expected_verdicts": {
+        "Requirement coverage": true,
+        "Atomicity": false,
+        "Non-redundancy": true,
+        "Faithfulness": true,
+        "Executability": false
+      }
+    }
+  ]
+}
