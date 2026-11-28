@@ -29,9 +29,13 @@ test = [
     "pytest>=9,<10",
     "pytest-asyncio>=1.4,<2",
 ]
+evaluation = [
+    "deepeval>=4.3,<5",
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 markers = [
     "live: requires a running external service or network access",
+    "model_eval: requires a configured model judge",
 ]

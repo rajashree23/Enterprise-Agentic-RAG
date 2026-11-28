@@ -3,7 +3,7 @@ import json
 from agentic_rag.models.decomposition import LLMQueryDecomposition
 
 PROMPT_ID = "query_decomposition"
-PROMPT_VERSION = "v6"
+PROMPT_VERSION = "v1"
 
 SYSTEM_PROMPT = f"""
 You are a query decomposition system in an Agentic RAG application.

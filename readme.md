@@ -16,11 +16,6 @@ answer synthesis, and citations resolved to their original source URLs.
 
 ## Project Status
 
-The live GitHub flow is operational. Notion acquisition, normalization,
-chunking, and embedding evaluation are implemented. The next milestone is a
-labelled prompt-evaluation baseline for decomposition and planning, followed by
-persistent vector storage and LangGraph integration.
-
 | Capability | Status |
 |---|---|
 | GitHub live retrieval | Implemented |
@@ -29,9 +24,10 @@ persistent vector storage and LangGraph integration.
 | Notion acquisition and normalization | Implemented |
 | Structure-aware, token-aware chunking | Implemented |
 | Embedding-model evaluation | Implemented |
-| Decomposer and planner prompt evaluation | Next milestone |
-| Persistent vector storage | Planned |
-| Indexed Notion retrieval in LangGraph | Planned |
+| Decomposition evaluation workflow | Implemented |
+| Persistent vector storage | Next milestone |
+| Indexed Notion retrieval in LangGraph | Next milestone |
+| Planner prompt evaluation | Later milestone |
 | Assessor and synthesizer prompt evaluation | Later milestone |
 
 ## GitHub Retrieval Tools
@@ -90,6 +86,15 @@ python -m pip install -e ".[test]"
 python -m pip check
 ```
 
+To also run tests that use DeepEval, install the optional evaluation dependencies:
+
+```bash
+python -m pip install -e ".[test,evaluation]"
+```
+
+See the [evaluation runbook](docs/evaluations/prompt-evaluation/decomposition.md)
+for live grading and calibration.
+
 Run deterministic tests without external services:
 
 ```bash
@@ -144,14 +149,22 @@ The demo data contains an original rollout requirement and a later update. The
 response includes execution metadata, normalized evidence, its assessment,
 cited claims, limitations, and resolved source URLs.
 
-## Validation Boundaries
+## Evidence and Citation Checks
 
-Implemented checks include structured model validation, assessment evidence
-references, claim-level citation requirements, citation scope, duplicate
-evidence-ID rejection during source resolution, and response-state consistency.
+**Before the answer is written**, the assessor decides which parts of the
+question the retrieved evidence can answer. If a source names the project owner
+and gives a planned ship date, the assessor can use it to answer who owns the
+project and flag whether it actually shipped as unknown.
 
-A valid citation reference does not prove that the evidence supports the
-claim. Source resolution does not verify URL accessibility.
+**After the answer is written**, the code checks that each claim cites evidence
+selected by the assessor and looks up the source URL. If the answer says
+“The project shipped” and cites that same source, the citation can still pass.
+There is no second check that compares the finished claim with the source text
+or opens the URL.
+
+The code also validates required fields, checks that the response matches its
+status, checks that the assessor references only retrieved evidence, and rejects
+duplicate evidence IDs during source lookup.
 
 ## Embedding Model Evaluation
 
@@ -173,6 +186,12 @@ vector storage, and input-limit compatibility. See the
 [evaluation results](docs/evaluations/offline-ingestion/embedding-model-evaluation-results.md)
 for the complete methodology and measurements.
 
+## Decomposition Evaluation
+
+Decomposition outputs are graded with Python checks and a local model judge.
+See the [evaluation runbook](docs/evaluations/prompt-evaluation/decomposition.md)
+for setup, grading, and judge calibration.
+
 ## Retrieval Strategy
 
 The system separates two retrieval modes that produce the same downstream
@@ -185,16 +204,25 @@ evidence contract:
 
 ## Next Milestone
 
-1. Build labelled prompt evaluations for the decomposer and planner, covering
-   requirement preservation, minimal decomposition, executable plans, valid
-   tool arguments, and correct unsupported or clarification decisions.
-2. Persist Notion documents, chunks, metadata, and embeddings.
-3. Implement chunk replacement, deletion, and revision handling.
-4. Expose indexed retrieval through the common evidence contract.
-5. Route live and indexed retrieval through the main LangGraph workflow.
-6. Add assessor and synthesizer evaluations once both live and indexed evidence
-   flow through the graph.
-7. Evaluate hybrid search or reranking after establishing the dense baseline.
+Integrate indexed Notion retrieval into the main LangGraph workflow alongside
+live GitHub retrieval.
+
+1. Persist Notion documents, chunks, metadata, and embeddings.
+2. Implement chunk replacement, deletion, and revision handling.
+3. Rank indexed Notion chunks by cosine similarity and return them through the
+   common evidence contract.
+4. Route live and indexed retrieval through the main LangGraph workflow.
+
+## Later Milestones
+
+- Measure how well the current decomposer splits queries so future changes can
+  be compared against it.
+- Add planner tests that check whether it picks the right tools and inputs,
+  asks for missing details, or flags requests it cannot handle.
+- Add assessor and synthesizer evaluations once both live and indexed evidence
+  flow through the graph.
+- Compare BM25 keyword search and hybrid search using RRF with the cosine-only
+  baseline.
 
 Production hardening will also require authentication, authorization,
 prompt-injection controls, semantic-grounding evaluation, and observability.
